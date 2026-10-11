@@ -1,7 +1,7 @@
 # 🔍 Website Spelling Checker Agent
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repo-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/shlomi10/hebrew-site-proofreader-agent)
-[![Python](https://img.shields.io/badge/Python-3.14+-3776AB?style=for-the-badge&logo=python&logoColor=FFD43B)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.15+-3776AB?style=for-the-badge&logo=python&logoColor=FFD43B)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](https://github.com/shlomi10/hebrew-site-proofreader-agent/blob/main/LICENSE)
 [![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-7C3AED?style=for-the-badge&logo=ollama&logoColor=white)](https://ollama.com/)
 [![Playwright](https://img.shields.io/badge/Playwright-Chromium-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/python/)
@@ -81,7 +81,7 @@ During analysis, progress bars show model benchmarking and chunk-by-chunk analys
 
 | Requirement  | Notes                                                                            |
 | ------------ | -------------------------------------------------------------------------------- |
-| Python 3.14+ | With `venv` support                                                              |
+| Python 3.15+ | With `venv` support                                                              |
 | Ollama       | [Download](https://ollama.com/download) — must be **running** (system tray icon) |
 | Internet     | For crawling target websites (analysis stays 100% local)                         |
 | ~4–8 GB RAM  | Depends on model size                                                            |
@@ -504,7 +504,7 @@ cd hebrew-site-proofreader-agent
 
 ### Step 2 — Python environment
 
-Requires **Python 3.14+**.
+Requires **Python 3.15+**.
 
 ```powershell
 python -m venv venv
@@ -797,7 +797,7 @@ RAM
 Network
 Analysis
 
-- Python 3.14+
+- Python 3.15+
 - Windows / macOS / Linux
 - Ollama installed and running
 - ~4–8 GB RAM (depends on model quantization)
