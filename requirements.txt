@@ -1,4 +1,4 @@
-playwright>=1.49.0
+playwright>=1.65.3
 langchain>=0.3.0
 langchain-ollama>=0.2.0
 langchain-core>=0.3.0
