@@ -39,8 +39,8 @@ HEBREW_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "aminadaven/dictalm2.0-instruct:q4_k_m",
         ("aminadaven/dictalm", "dictalm"),
-        30.0,
-        5.0,
+        45.0,
+        7.5,
         "DictaLM 2.0 Instruct — Hebrew-specialized LM by Dicta",
         "DictaLM 2.0 אומן במיוחד על קורפוס עברי (כתיב, דקדוק, ניסוח) ומנצח במודלים כלליים בבדיקת אתרים בעברית.",
         "DictaLM is Hebrew-specialized; not optimal for English sites.",
@@ -48,8 +48,8 @@ HEBREW_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "llama3.2",
         ("llama3.2",),
-        18.0,
-        28.0,
+        27.0,
+        42.0,
         "Meta Llama 3.2 — strong multilingual general model",
         "Llama 3.2 תומך בעברית אך לא מותאם ספציפית אליה; מתאים כגיבוי כש-DictaLM לא מותקן.",
         "Llama 3.2 excels at English grammar and spelling with broad training data.",
@@ -57,8 +57,8 @@ HEBREW_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "mistral",
         ("mistral",),
-        16.0,
-        26.0,
+        24.0,
+        39.0,
         "Mistral — efficient European multilingual model",
         "Mistral מציג ביצועים סבירים בעברית אך פחות מדויק ממודלים עבריים ייעודיים.",
         "Mistral is fast and accurate for English proofreading tasks.",
@@ -66,8 +66,8 @@ HEBREW_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "qwen2.5",
         ("qwen2.5",),
-        17.0,
-        27.0,
+        25.5,
+        40.5,
         "Qwen 2.5 — Alibaba multilingual model with strong reasoning",
         "Qwen 2.5 מטפל היטב בשפות רבות כולל עברית, אך ללא התמחות עברית עמוקה.",
         "Qwen 2.5 scores highly on English benchmarks and structured output.",
@@ -75,8 +75,8 @@ HEBREW_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "gemma2",
         ("gemma2",),
-        15.0,
-        25.0,
+        22.5,
+        37.5,
         "Google Gemma 2 — compact general-purpose model",
         "Gemma 2 קומפקטי ומהיר; מתאים לעברית בסיסית אך לא לדיוק מקסימלי.",
         "Gemma 2 offers solid English quality with low resource usage.",
@@ -84,8 +84,8 @@ HEBREW_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "phi3",
         ("phi3",),
-        12.0,
-        22.0,
+        18.0,
+        33.0,
         "Microsoft Phi-3 — small but capable instruction model",
         "Phi-3 קטן ומהיר; מוגבל בדיוק עברי לעומת מודלים גדולים יותר.",
         "Phi-3 is efficient for English on modest hardware.",
@@ -93,8 +93,8 @@ HEBREW_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "aya",
         ("aya",),
-        14.0,
-        20.0,
+        21.0,
+        30.0,
         "Cohere Aya — explicitly multilingual (23+ languages)",
         "Aya תוכנן לרב-לשוניות כולל עברית, אך בדרך כלל פחות מדויק מ-DictaLM.",
         "Aya handles many languages but English-specific models often outperform it.",
@@ -105,8 +105,8 @@ ENGLISH_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "llama3.2",
         ("llama3.2",),
-        18.0,
-        28.0,
+        27.0,
+        42.0,
         "Meta Llama 3.2 — strong English instruction following",
         "Llama 3.2 is general-purpose; English sites are better served by this than Hebrew-only models.",
         "Llama 3.2 leads on English spelling/grammar with reliable structured JSON output.",
@@ -114,8 +114,8 @@ ENGLISH_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "llama3.1",
         ("llama3.1",),
-        17.0,
-        27.0,
+        25.5,
+        40.5,
         "Meta Llama 3.1 — predecessor with excellent English",
         "Llama 3.1 is strong in English; preferred over Hebrew-specialized models for English sites.",
         "Llama 3.1 remains a top English proofreading choice with large context.",
@@ -123,8 +123,8 @@ ENGLISH_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "mistral",
         ("mistral",),
-        16.0,
-        26.0,
+        24.0,
+        39.0,
         "Mistral — fast European model, strong English",
         "Mistral works for English; Hebrew-specific models would underperform here.",
         "Mistral balances speed and English accuracy very well.",
@@ -132,8 +132,8 @@ ENGLISH_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "qwen2.5",
         ("qwen2.5",),
-        17.0,
-        27.0,
+        25.5,
+        40.5,
         "Qwen 2.5 — high benchmark scores on English tasks",
         "Qwen 2.5 handles English excellently; better fit than DictaLM for English content.",
         "Qwen 2.5 ranks among the best open models for English reasoning and grammar.",
@@ -141,8 +141,8 @@ ENGLISH_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "gemma2",
         ("gemma2",),
-        15.0,
-        25.0,
+        22.5,
+        37.5,
         "Google Gemma 2 — efficient English model",
         "Gemma 2 is adequate for English; specialized English models score higher.",
         "Gemma 2 delivers good English quality with lower VRAM requirements.",
@@ -150,8 +150,8 @@ ENGLISH_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "phi3",
         ("phi3",),
-        12.0,
-        22.0,
+        18.0,
+        33.0,
         "Microsoft Phi-3 — lightweight English-capable model",
         "Phi-3 is a fallback for English when larger models are unavailable.",
         "Phi-3 is a practical English option on limited hardware.",
@@ -159,8 +159,8 @@ ENGLISH_CANDIDATES: tuple[ModelCandidate, ...] = (
     ModelCandidate(
         "deepseek-r1",
         ("deepseek-r1", "deepseek-r1:"),
-        13.0,
-        24.0,
+        19.5,
+        36.0,
         "DeepSeek R1 — reasoning-focused model",
         "DeepSeek R1 can analyze English but is slower; better English alternatives exist.",
         "DeepSeek R1 offers deep reasoning for complex English phrasing issues.",
@@ -212,8 +212,8 @@ def _benchmark_model(
         if not isinstance(errors, list):
             return 0.0, elapsed, False, "invalid errors field"
         if len(errors) > 50:
-            return 5.0, elapsed, True, "too many issues (possible hallucination)"
-        return 20.0, elapsed, True, ""
+            return 7.5, elapsed, True, "too many issues (possible hallucination)"
+        return 30.0, elapsed, True, ""
     except (httpx.HTTPError, json.JSONDecodeError, KeyError, TypeError) as exc:
         elapsed = time.perf_counter() - start
         return 0.0, elapsed, False, str(exc)
@@ -221,11 +221,11 @@ def _benchmark_model(
 
 def _latency_score(elapsed: float) -> float:
     if elapsed <= 5:
-        return 15.0
+        return 25.0
     if elapsed <= 15:
-        return 15.0 - (elapsed - 5) * 0.8
+        return 25.0 - (elapsed - 5) * (4.0 / 3.0)
     if elapsed <= 45:
-        return 7.0 - (elapsed - 15) * 0.15
+        return (25.0 - 10.0 * (4.0 / 3.0)) - (elapsed - 15) * 0.25
     return 0.0
 
 
@@ -322,7 +322,7 @@ def select_best_model(
         else winner_candidate.rationale_en
     )
     rationale += (
-        f" Benchmark score: {winner_entry.total_score}/65 "
+        f" Benchmark score: {winner_entry.total_score}/100 "
         f"(prior={winner_entry.prior_score}, json={winner_entry.json_score}, "
         f"latency={winner_entry.latency_score}, {winner_entry.latency_seconds}s)."
     )

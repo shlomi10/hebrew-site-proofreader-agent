@@ -391,51 +391,143 @@ This agent supports Hebrew and English only.
 
 The agent does **not** use a fixed model for every site. After language detection it runs a **scientific comparison** of at least **6 models** (7 in the catalog) and picks the best one for the detected language.
 
-### Candidate models
+### 📚 Candidate models
 
-#### Hebrew catalog (7 models)
+#### 🇮🇱 Hebrew catalog (7 models)
 
 
-| Model                                           | Prior (max 30) | Specialty                        |
+| Model                                           | Prior (max 45) | Specialty                        |
 | ----------------------------------------------- | -------------- | -------------------------------- |
-| DictaLM `aminadaven/dictalm2.0-instruct:q4_k_m` | 30             | Hebrew-specialized LM by Dicta   |
-| Llama `llama3.2`                                | 18             | Strong general multilingual      |
-| Mistral `mistral`                               | 16             | Efficient European multilingual  |
-| Qwen `qwen2.5`                                  | 17             | Strong reasoning, many languages |
-| Gemma `gemma2`                                  | 15             | Compact Google model             |
-| Phi `phi3`                                      | 12             | Small Microsoft model            |
-| Aya `aya`                                       | 14             | Cohere multilingual              |
+| DictaLM `aminadaven/dictalm2.0-instruct:q4_k_m` | 45             | Hebrew-specialized LM by Dicta   |
+| Llama `llama3.2`                                | 27             | Strong general multilingual      |
+| Mistral `mistral`                               | 24             | Efficient European multilingual  |
+| Qwen `qwen2.5`                                  | 25.5           | Strong reasoning, many languages |
+| Gemma `gemma2`                                  | 22.5           | Compact Google model             |
+| Phi `phi3`                                      | 18             | Small Microsoft model            |
+| Aya `aya`                                       | 21             | Cohere multilingual              |
 
 
-#### English catalog (7 models)
+#### 🇬🇧 English catalog (7 models)
 
 
-| Model                  | Prior (max 30) | Specialty                           |
+| Model                  | Prior (max 45) | Specialty                           |
 | ---------------------- | -------------- | ----------------------------------- |
-| Llama `llama3.2`       | 28             | Top English instruction following   |
-| Llama `llama3.1`       | 27             | Large context, excellent English    |
-| Mistral `mistral`      | 26             | Speed + English accuracy            |
-| Qwen `qwen2.5`         | 27             | High English benchmark scores       |
-| Gemma `gemma2`         | 25             | Good English, low VRAM              |
-| Phi `phi3`             | 22             | Practical on modest hardware        |
-| DeepSeek `deepseek-r1` | 24             | Deep reasoning for complex phrasing |
+| Llama `llama3.2`       | 42             | Top English instruction following   |
+| Llama `llama3.1`       | 40.5           | Large context, excellent English    |
+| Mistral `mistral`      | 39             | Speed + English accuracy            |
+| Qwen `qwen2.5`         | 40.5           | High English benchmark scores       |
+| Gemma `gemma2`         | 37.5           | Good English, low VRAM              |
+| Phi `phi3`             | 33             | Practical on modest hardware        |
+| DeepSeek `deepseek-r1` | 36             | Deep reasoning for complex phrasing |
 
 
-### Scoring formula
+### 🧮 Scoring formula
 
-Each **installed** model is benchmarked on a real text sample (~400 chars). Total score is up to **65 points**:
+Implemented in `analysis/model_selector.py` (`select_best_model`). After language detection, the agent compares catalog candidates for that language, benchmarks every **installed** match live against Ollama, then picks a winner. Total score is up to **100 points**. The model with the **highest score** wins — it does **not** need to reach 100.
 
-
-| Component   | Max points | What is measured                            |
-| ----------- | ---------- | ------------------------------------------- |
-| **Prior**   | 30         | Language fit based on model specialization  |
-| **JSON**    | 20         | Valid structured `{"errors": [...]}` output |
-| **Latency** | 15         | Response time (faster = higher score)       |
+```text
+total_score = prior + json_score + latency_score   # max 45 + 30 + 25 = 100
+```
 
 
-Uninstalled models appear in the table with prior × 0.3 only and `not installed`.
+| Component     | Max points | What is measured                            |
+| ------------- | ---------- | ------------------------------------------- |
+| 🎯 **Prior**  | 45         | Language fit based on model specialization  |
+| 📦 **JSON**   | 30         | Valid structured `{"errors": [...]}` output |
+| ⏱️ **Latency** | 25        | Response time (faster = higher score)       |
 
-### Why DictaLM for Hebrew?
+
+#### 🧭 Step-by-step flow
+
+1. 🌐 Detect site language (`he` / `en`) and load the matching catalog (`HEBREW_CANDIDATES` or `ENGLISH_CANDIDATES`).
+2. 🔗 Resolve which catalog entries are actually installed in Ollama (prefix / substring match on model names).
+3. ✂️ Take a sample from the scraped site text — first ~400 characters (`BENCHMARK_SAMPLE_SIZE`). If empty, use a tiny fallback sentence in the same language.
+4. 🧪 For each installed candidate, call `_benchmark_model`:
+   - Build a Hebrew or English proofreading prompt that asks for JSON only.
+   - `POST {OLLAMA_BASE_URL}/api/generate` with `stream: false`, `format: "json"`, timeout 180s.
+   - Measure wall-clock latency with `time.perf_counter()`.
+   - Parse the model response and score JSON + latency.
+5. 📋 Add uninstalled catalog models to the comparison table only (no live call).
+6. 🏆 Choose the winner (see below) and attach a rationale string with the breakdown, e.g. `Benchmark score: 89.5/100 (prior=45, json=30, latency=14.5, 8.42s)`.
+
+Code path: `runner.py` → language detection → `select_best_model(...)` → chosen model used for full-site analysis.
+
+#### 🎯 Prior (max 45)
+
+Fixed catalog weight — **not** measured at runtime. For language `he` use `hebrew_prior`; for `en` use `english_prior`.
+
+- Rewards specialization (e.g. DictaLM = **45** on Hebrew, only **7.5** on English).
+- English-first models reverse that pattern (e.g. Llama 3.2 = **42** English / **27** Hebrew).
+- Same model can appear in both catalogs with different priors so language fit always dominates the static part of the score.
+
+#### 📦 JSON (max 30) — `_benchmark_model`
+
+The prompt asks the model to return **only**:
+
+```json
+{"errors": [{"type": "spelling|grammar|suspicious_phrasing", "original": "...", "suggestion": "...", "reason": "..."}]}
+```
+
+`format: "json"` helps Ollama constrain output, but it is **not** a guarantee. Scoring:
+
+
+| Result                                             | `json_score` | `valid_json` | Notes                                      |
+| -------------------------------------------------- | ------------ | ------------ | ------------------------------------------ |
+| ✅ Parseable JSON, `errors` is a list, ≤ 50 items  | **30**       | yes          | Full credit (content quality not graded)   |
+| ⚠️ Parseable JSON, `errors` list with **> 50** items | **7.5**    | yes          | Treated as possible hallucination          |
+| ❌ `errors` missing or not a list                  | **0**        | no           | Structure rejected                         |
+| 💥 Broken JSON / HTTP error / timeout / type errors | **0**       | no           | Caught in `except`; error string stored    |
+
+
+Important: the benchmark checks **structure**, not whether every reported typo is correct. A model that returns valid empty `{"errors": []}` still gets full JSON credit.
+
+#### ⏱️ Latency (max 25) — `_latency_score`
+
+Applied **only** when `valid_json` is true. If JSON failed, `latency_score = 0` even if the call was fast.
+
+| `elapsed` (seconds) | Formula / result |
+| ------------------- | ---------------- |
+| ⚡ ≤ 5               | **25** (full) |
+| 🐇 5 < t ≤ 15        | `25 - (t - 5) × (4/3)` → drops from 25 to ~11.67 |
+| 🐢 15 < t ≤ 45       | `~11.67 - (t - 15) × 0.25` → drops toward 0 |
+| 💤 > 45              | **0** |
+
+Examples: 5s → 25 · 8s → 21 · 15s → ~11.7 · 30s → ~7.9 · 45s → 0.
+
+#### 📴 Uninstalled models
+
+No Ollama call. Shown in the report for transparency:
+
+```text
+total_score = prior × 0.3
+json_score = 0
+latency_score = 0
+valid_json = false
+error = "not installed"
+```
+
+They are **never** selected as the winner.
+
+#### 🏆 Winner selection
+
+1. Prefer installed models with `valid_json = true`.
+2. Pick `max(total_score)` among them (highest score wins; 100 is not required).
+3. If **no** model returned valid JSON → fall back to the installed model with the highest score anyway (prior only, since json/latency are 0).
+4. If **no** catalog candidates are installed at all → use the first available Ollama model as a last-resort fallback (no benchmark table).
+
+Ties: Python’s `max` keeps the first maximum it finds in the benchmark list order.
+
+#### 📊 Worked example (Hebrew site)
+
+| Model | Installed | Prior | JSON | Latency | Total |
+| ----- | --------- | ----- | ---- | ------- | ----- |
+| DictaLM | yes | 45 | 30 | 14.5 (≈8.4s) | **89.5** ← winner |
+| llama3.2 | yes | 27 | 30 | 15.0 (fast) | 72.0 |
+| mistral | no | 24 | 0 | 0 | 7.2 (= 24 × 0.3) |
+
+DictaLM wins even if slightly slower, because the Hebrew prior outweighs a few latency points.
+
+### 🇮🇱 Why DictaLM for Hebrew?
 
 DictaLM 2.0 Instruct is the **only model trained specifically on Hebrew corpora** (spelling, grammar, phrasing). General models like Llama or Mistral understand Hebrew but are less accurate for proofreading Hebrew websites. The live benchmark confirms this — DictaLM typically wins on Hebrew sites when installed.
 
@@ -443,11 +535,11 @@ DictaLM 2.0 Instruct is the **only model trained specifically on Hebrew corpora*
 OLLAMA_MODEL = "aminadaven/dictalm2.0-instruct:q4_k_m"  # fallback default in config.py
 ```
 
-### Why Llama 3.2 / Qwen 2.5 for English?
+### 🇬🇧 Why Llama 3.2 / Qwen 2.5 for English?
 
 English sites need models trained on large English datasets with reliable JSON output. DictaLM is Hebrew-specialized and underperforms on English. Llama 3.2 and Qwen 2.5 consistently score highest in the English benchmark.
 
-### Benchmark output (terminal)
+### 💻 Benchmark output (terminal)
 
 ```text
 Detected language: Hebrew (confidence: 87%)
@@ -456,16 +548,16 @@ Benchmarking models: 100%|████████| 3/3
 
 שפה שזוהתה: עברית
 מודל נבחר: aminadaven/dictalm2.0-instruct:q4_k_m
-הסבר: DictaLM 2.0 אומן במיוחד על קורפוס עברי... Benchmark score: 58.2/65 ...
+הסבר: DictaLM 2.0 אומן במיוחד על קורפוס עברי... Benchmark score: 89.5/100 ...
 
 השוואה מדעית (7 מודלים בקטלוג, 3 מותקנים ונבדקו):
 מודל                                     מותקן    JSON   זמן      ציון
-aminadaven/dictalm2.0-instruct:q4_k_m    כן       כן     8.42     58.2
-llama3.2                                 כן       כן     4.15     46.8
-mistral                                  לא       לא     0.0      4.8
+aminadaven/dictalm2.0-instruct:q4_k_m    כן       כן     8.42     89.5
+llama3.2                                 כן       כן     4.15     72.0
+mistral                                  לא       לא     0.0      7.2
 ```
 
-### Install models for full comparison
+### ⬇️ Install models for full comparison
 
 ```powershell
 ollama pull aminadaven/dictalm2.0-instruct:q4_k_m
@@ -478,7 +570,7 @@ ollama pull phi3
 
 Only installed models are benchmarked live. With one model installed, that model is selected automatically.
 
-### Manual override
+### 🎛️ Manual override
 
 
 | Flag               | Behavior                                            |
@@ -686,7 +778,7 @@ Opens `http://localhost:8501` — cyber-themed single-page dashboard (see [Overv
       {
         "model": "aminadaven/dictalm2.0-instruct:q4_k_m",
         "catalog_name": "aminadaven/dictalm2.0-instruct:q4_k_m",
-        "total_score": 58.2,
+        "total_score": 89.5,
         "installed": true,
         "valid_json": true,
         "latency_seconds": 8.42
