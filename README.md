@@ -28,6 +28,7 @@ An automated agent that accepts a website URL, extracts user-visible text, and c
 - [🧰 Technology Choices](#-technology-choices)
 - [🌐 Language Detection](#-language-detection)
 - [🤖 Model Selection](#-model-selection)
+  - [🧮 Scoring formula](#-scoring-formula)
 - [📦 Installation](#-installation)
 - [🚀 Usage](#-usage)
 - [📊 Report Format](#-report-format)
@@ -58,7 +59,7 @@ The system supports **Hebrew** and **English** websites. The pipeline:
 1. 🌐 User provides a URL.
 2. 🎭 **Playwright** opens the page in headless Chromium and extracts only **visible** text (no `script`, no hidden elements).
 3. 🔤 **Language detection** identifies Hebrew or English (`langdetect` + script-ratio heuristics). Other languages are rejected with a clear message.
-4. 🧪 **Model benchmark** compares 7 candidate models (6+ per language) installed in Ollama and picks the best fit.
+4. 🧪 **Model benchmark** compares 7 candidate models (6+ per language) installed in Ollama and picks the best fit — see [Scoring formula](#-scoring-formula) (`prior + json + latency`, max 100).
 5. ✂️ Text is split into chunks (due to model context limits).
 6. 🧠 A **LangChain Agent** sends each chunk to the **selected Ollama model** (`localhost:11434`).
 7. 📐 The model returns structured findings (JSON / Pydantic).
@@ -315,7 +316,7 @@ Default: **single page only**.
 
 1. Lists models installed in Ollama
 2. Runs a live proofreading benchmark on a ~400-char sample from the extracted text
-3. Scores each installed candidate (see [Scoring formula](#scoring-formula))
+3. Scores each installed candidate (see [Scoring formula](#-scoring-formula))
 4. Prints a comparison table and rationale to stderr
 5. Selects the highest-scoring installed model for full analysis
 
@@ -391,7 +392,11 @@ This agent supports Hebrew and English only.
 
 The agent does **not** use a fixed model for every site. After language detection it runs a **scientific comparison** of at least **6 models** (7 in the catalog) and picks the best one for the detected language.
 
+How the winner is chosen is explained in **[🧮 Scoring formula](#-scoring-formula)** (`total = prior + json + latency`, max **100**; highest score wins).
+
 ### 📚 Candidate models
+
+**Prior** in the tables below is the fixed language-fit weight (max 45) — one component of the full score. Details: [Scoring formula → Prior](#-prior-max-45).
 
 #### 🇮🇱 Hebrew catalog (7 models)
 
